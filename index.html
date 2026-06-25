@@ -2,11 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>My Daily Routine ✨</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="theme-color" content="#FFF3DC" />
+<title>Routine Rewards</title>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Pacifico&display=swap" rel="stylesheet" />
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   :root {
     --morning: #FFF3DC; --morning-accent: #F5A623; --morning-dark: #7A5200;
     --day: #DCF0FF;     --day-accent: #4AA8E8;     --day-dark: #1A4E7A;
@@ -14,69 +17,109 @@
     --night: #EDE0FF;   --night-accent: #9B6FE0;   --night-dark: #3D1A7A;
     --bg: #FFF8F0; --text: #2D2D2D;
     --card-radius: 20px; --shadow: 0 4px 20px rgba(0,0,0,0.07);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
   }
-  body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding: 0 0 80px; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: calc(100px + var(--safe-bottom));
+    overscroll-behavior: none;
+  }
 
-  header { text-align: center; padding: 40px 20px 28px; background: linear-gradient(135deg,#FFF3DC 0%,#DCF0FF 50%,#EDE0FF 100%); border-bottom: 2px dashed rgba(0,0,0,0.07); }
-  header h1 { font-family: 'Pacifico', cursive; font-size: clamp(1.8rem,6vw,3rem); color: #333; margin-bottom: 6px; }
+  /* HEADER */
+  header {
+    text-align: center;
+    padding: 48px 20px 28px;
+    background: linear-gradient(135deg,#FFF3DC 0%,#DCF0FF 50%,#EDE0FF 100%);
+    border-bottom: 2px dashed rgba(0,0,0,0.07);
+  }
+  header h1 { font-family: 'Pacifico', cursive; font-size: clamp(1.8rem,8vw,3rem); color: #333; margin-bottom: 4px; }
   header > p { font-size: 14px; color: #888; font-weight: 600; }
 
-  .edit-toggle { position: fixed; bottom: 22px; right: 22px; z-index: 100; background: #333; color: white; border: none; border-radius: 99px; padding: 12px 20px; font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,0.2); transition: all 0.2s; }
-  .edit-toggle:hover { background: #111; transform: translateY(-2px); }
-  .edit-toggle.active { background: #5DB760; }
-
-  .week-strip { max-width: 700px; margin: 28px auto 0; background: white; border-radius: 20px; padding: 20px 24px; box-shadow: var(--shadow); }
-  .week-strip h2 { font-size: 13px; font-weight: 800; color: #888; margin-bottom: 14px; text-transform: uppercase; letter-spacing: 0.08em; }
-  .days-row { display: flex; gap: 8px; justify-content: center; margin-bottom: 16px; flex-wrap: wrap; }
-  .day-chip { width: 44px; height: 44px; border-radius: 50%; border: 2.5px solid #E0E0E0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; color: #AAA; transition: all 0.3s; position: relative; }
+  /* WEEK STRIP */
+  .week-strip { max-width: 700px; margin: 20px auto 0; background: white; border-radius: 20px; padding: 18px 16px; box-shadow: var(--shadow); }
+  .week-strip h2 { font-size: 12px; font-weight: 800; color: #AAA; margin-bottom: 14px; text-transform: uppercase; letter-spacing: 0.08em; text-align: center; }
+  .days-row { display: flex; gap: 6px; justify-content: center; margin-bottom: 16px; }
+  .day-chip {
+    width: 40px; height: 40px; border-radius: 50%;
+    border: 2.5px solid #E0E0E0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 800; color: #AAA;
+    transition: all 0.3s; position: relative;
+    touch-action: manipulation;
+  }
   .day-chip.active { border-color: var(--morning-accent); color: var(--morning-accent); background: #FFF3DC; }
-  .day-chip.completed { border-color: #5DB760; background: #E8F5E4; color: #1E5E22; }
-  .day-chip.completed::after { content: 'v'; position: absolute; font-size: 18px; font-weight: 900; color: #5DB760; font-family: serif; }
+  .day-chip.completed { border-color: #5DB760; background: #E8F5E4; }
+  .day-chip.completed::after { content: '\2713'; position: absolute; font-size: 20px; font-weight: 900; color: #5DB760; }
   .day-chip.completed span { opacity: 0; }
-  .reward-bar-wrap { background: #F5F5F5; border-radius: 99px; height: 14px; overflow: hidden; }
+  .reward-bar-wrap { background: #F5F5F5; border-radius: 99px; height: 12px; overflow: hidden; }
   .reward-bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg,#F5A623,#5DB760); transition: width 0.6s cubic-bezier(.4,0,.2,1); }
-  .reward-label { font-size: 13px; color: #888; margin-top: 10px; font-weight: 700; text-align: center; }
+  .reward-label { font-size: 13px; color: #888; margin-top: 10px; font-weight: 700; text-align: center; line-height: 1.4; }
   .reward-label span { color: #5DB760; }
-  .reward-unlocked { display: none; text-align: center; margin-top: 12px; font-size: 22px; }
+  .reward-unlocked { display: none; text-align: center; margin-top: 10px; font-size: 18px; font-weight: 800; color: #5DB760; }
 
-  .day-progress { max-width: 900px; margin: 20px auto 0; padding: 0 16px; }
-  .day-progress-inner { background: white; border-radius: 16px; padding: 14px 20px; box-shadow: var(--shadow); display: flex; align-items: center; gap: 16px; }
+  /* DAY PROGRESS */
+  .day-progress { max-width: 900px; margin: 16px auto 0; padding: 0 14px; }
+  .day-progress-inner { background: white; border-radius: 16px; padding: 14px 16px; box-shadow: var(--shadow); display: flex; align-items: center; gap: 12px; }
   .day-progress-inner > span { font-size: 13px; font-weight: 800; color: #888; white-space: nowrap; }
   .day-bar-wrap { flex: 1; height: 10px; background: #F0F0F0; border-radius: 99px; overflow: hidden; }
   .day-bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg,#F5A623,#9B6FE0); transition: width 0.5s ease; }
-  .day-pct { font-size: 14px; font-weight: 900; color: #555; min-width: 40px; text-align: right; }
+  .day-pct { font-size: 14px; font-weight: 900; color: #555; min-width: 38px; text-align: right; }
 
-  .edit-hint { display: none; max-width: 900px; margin: 14px auto 0; padding: 0 16px; }
-  .edit-hint-inner { background: #FFF3DC; border: 1.5px dashed #F5A623; border-radius: 14px; padding: 10px 16px; font-size: 13px; font-weight: 700; color: #7A5200; text-align: center; }
+  /* EDIT HINT */
+  .edit-hint { display: none; max-width: 900px; margin: 12px auto 0; padding: 0 14px; }
+  .edit-hint-inner { background: #FFF3DC; border: 1.5px dashed #F5A623; border-radius: 14px; padding: 10px 14px; font-size: 13px; font-weight: 700; color: #7A5200; text-align: center; }
   body.edit-mode-active .edit-hint { display: block; }
 
-  .controls { max-width: 900px; margin: 14px auto 0; padding: 0 16px; display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
-  .btn { font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 800; padding: 9px 18px; border-radius: 99px; border: none; cursor: pointer; transition: transform 0.15s; }
+  /* CONTROLS */
+  .controls { max-width: 900px; margin: 12px auto 0; padding: 0 14px; display: flex; gap: 10px; }
+  .btn {
+    font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 800;
+    padding: 12px 18px; border-radius: 99px; border: none; cursor: pointer;
+    transition: transform 0.15s; touch-action: manipulation; flex: 1;
+  }
   .btn:active { transform: scale(0.96); }
   .btn-reset { background: #F0F0F0; color: #666; }
   .btn-done  { background: #5DB760; color: white; }
 
-  .grid { max-width: 900px; margin: 24px auto 0; padding: 0 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-  @media(max-width:620px){ .grid { grid-template-columns: 1fr; } }
+  /* GRID */
+  .grid { max-width: 900px; margin: 16px auto 0; padding: 0 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media(max-width:560px){ .grid { grid-template-columns: 1fr; } }
 
-  .section-card { border-radius: var(--card-radius); padding: 22px 20px; box-shadow: var(--shadow); }
+  /* SECTION CARDS */
+  .section-card { border-radius: var(--card-radius); padding: 18px 16px; box-shadow: var(--shadow); }
   .section-card.morning { background: var(--morning); }
   .section-card.day     { background: var(--day); }
   .section-card.evening { background: var(--evening); }
   .section-card.night   { background: var(--night); }
-
-  .section-header { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
-  .section-icon { font-size: 24px; }
-  .section-title { font-family: 'Pacifico', cursive; font-size: 1.05rem; }
+  .section-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .section-icon { font-size: 22px; }
+  .section-title { font-family: 'Pacifico', cursive; font-size: 1rem; }
   .morning .section-title { color: var(--morning-dark); }
   .day     .section-title { color: var(--day-dark); }
   .evening .section-title { color: var(--evening-dark); }
   .night   .section-title { color: var(--night-dark); }
   .section-title[contenteditable="true"] { outline: none; border-bottom: 2px dashed rgba(0,0,0,0.25); padding-bottom: 2px; }
 
-  .task { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; border-bottom: 1.5px dashed rgba(0,0,0,0.08); transition: opacity 0.2s; }
+  /* TASKS */
+  .task {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 12px 0; border-bottom: 1.5px dashed rgba(0,0,0,0.08);
+    transition: opacity 0.2s; cursor: pointer;
+    touch-action: manipulation; user-select: none;
+    -webkit-user-select: none;
+  }
   .task:last-of-type { border-bottom: none; }
-  .task-check { width: 22px; height: 22px; border-radius: 50%; border: 2.5px solid rgba(0,0,0,0.2); flex-shrink: 0; margin-top: 3px; display: flex; align-items: center; justify-content: center; font-size: 12px; transition: all 0.25s; cursor: pointer; user-select: none; }
+  .task-check {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 2.5px solid rgba(0,0,0,0.2);
+    flex-shrink: 0; margin-top: 1px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; transition: all 0.25s;
+  }
   .morning .task-check { border-color: var(--morning-accent); }
   .day     .task-check { border-color: var(--day-accent); }
   .evening .task-check { border-color: var(--evening-accent); }
@@ -87,36 +130,70 @@
   .evening .task.done .task-check { background: var(--evening-accent); border-color: var(--evening-accent); }
   .night   .task.done .task-check { background: var(--night-accent);   border-color: var(--night-accent); }
   .task.done .task-body { opacity: 0.4; text-decoration: line-through; }
+  body.edit-mode-active .task { cursor: default; }
   body.edit-mode-active .task-check { pointer-events: none; opacity: 0.3; }
   body.edit-mode-active .task.done .task-body { opacity: 1; text-decoration: none; }
 
   .task-body { flex: 1; min-width: 0; }
-  .task-time { font-size: 12px; font-weight: 800; letter-spacing: 0.03em; margin-bottom: 2px; }
+  .task-time { font-size: 11px; font-weight: 800; letter-spacing: 0.03em; margin-bottom: 2px; }
   .morning .task-time { color: var(--morning-dark); }
   .day     .task-time { color: var(--day-dark); }
   .evening .task-time { color: var(--evening-dark); }
   .night   .task-time { color: var(--night-dark); }
-  .task-desc { font-size: 13.5px; font-weight: 600; color: #444; line-height: 1.45; }
+  .task-desc { font-size: 14px; font-weight: 600; color: #444; line-height: 1.4; }
+
   [contenteditable="true"] { outline: none; }
   body.edit-mode-active .task-time[contenteditable="true"],
-  body.edit-mode-active .task-desc[contenteditable="true"] { border-bottom: 1.5px dashed rgba(0,0,0,0.2); padding-bottom: 1px; }
+  body.edit-mode-active .task-desc[contenteditable="true"] { border-bottom: 1.5px dashed rgba(0,0,0,0.2); padding-bottom: 1px; cursor: text; }
 
-  .task-del { display: none; background: none; border: none; cursor: pointer; font-size: 15px; padding: 2px 4px; opacity: 0.4; transition: opacity 0.15s; margin-top: 2px; flex-shrink: 0; }
-  .task-del:hover { opacity: 1; }
-  body.edit-mode-active .task-del { display: block; }
+  .task-del {
+    display: none; background: none; border: none; cursor: pointer;
+    font-size: 18px; padding: 4px 6px; opacity: 0.4;
+    transition: opacity 0.15s; margin-top: 0; flex-shrink: 0;
+    min-width: 34px; min-height: 34px; align-items: center; justify-content: center;
+    touch-action: manipulation;
+  }
+  body.edit-mode-active .task-del { display: flex; }
+  .task-del:active { opacity: 1; }
 
-  .add-task-row { display: none; margin-top: 12px; flex-direction: column; gap: 6px; }
+  .add-task-row { display: none; margin-top: 12px; flex-direction: column; gap: 8px; }
   body.edit-mode-active .add-task-row { display: flex; }
-  .add-task-row input { font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 600; padding: 7px 10px; border: 1.5px dashed rgba(0,0,0,0.2); border-radius: 10px; background: rgba(255,255,255,0.6); color: var(--text); outline: none; width: 100%; }
+  .add-task-row input {
+    font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 600;
+    padding: 10px 12px; border: 1.5px dashed rgba(0,0,0,0.2);
+    border-radius: 12px; background: rgba(255,255,255,0.65);
+    color: var(--text); outline: none; width: 100%;
+    -webkit-appearance: none; appearance: none;
+  }
   .add-task-row input:focus { border-style: solid; border-color: rgba(0,0,0,0.3); }
-  .add-task-btn { font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 800; padding: 7px 14px; border-radius: 99px; border: none; cursor: pointer; background: rgba(0,0,0,0.1); color: #444; align-self: flex-start; }
-  .add-task-btn:hover { background: rgba(0,0,0,0.18); }
+  .add-task-btn {
+    font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 800;
+    padding: 10px 18px; border-radius: 99px; border: none; cursor: pointer;
+    background: rgba(0,0,0,0.1); color: #444; align-self: flex-start;
+    touch-action: manipulation; min-height: 44px;
+  }
+
+  /* FLOATING EDIT BUTTON */
+  .edit-toggle {
+    position: fixed;
+    bottom: calc(20px + var(--safe-bottom));
+    left: 50%; transform: translateX(-50%);
+    z-index: 100;
+    background: #333; color: white; border: none;
+    border-radius: 99px; padding: 14px 28px;
+    font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 800;
+    cursor: pointer; box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+    transition: background 0.2s, box-shadow 0.2s;
+    touch-action: manipulation; min-height: 50px; white-space: nowrap;
+  }
+  .edit-toggle.active { background: #5DB760; }
+  .edit-toggle:active { box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
 </style>
 </head>
 <body>
 
 <header>
-  <h1>My Daily Routine</h1>
+  <h1>Routine Rewards</h1>
   <p>Check off your day, earn your streak!</p>
   <div class="week-strip">
     <h2>This week's streak</h2>
@@ -137,19 +214,19 @@
 
 <div class="day-progress">
   <div class="day-progress-inner">
-    <span>Today's progress</span>
+    <span>Today</span>
     <div class="day-bar-wrap"><div class="day-bar-fill" id="day-bar" style="width:0%"></div></div>
     <div class="day-pct" id="day-pct">0%</div>
   </div>
 </div>
 
 <div class="edit-hint">
-  <div class="edit-hint-inner">Edit mode — click any text to change it. Use + Add task to add, the trash icon to remove.</div>
+  <div class="edit-hint-inner">Tap any text to edit it. Use + Add task to add new ones, or the trash icon to remove.</div>
 </div>
 
 <div class="controls">
   <button class="btn btn-reset" onclick="resetToday()">Reset today</button>
-  <button class="btn btn-done" onclick="markDayDone()">Mark day complete</button>
+  <button class="btn btn-done" onclick="markDayDone()">Mark day done</button>
 </div>
 
 <div class="grid" id="task-grid"></div>
@@ -184,19 +261,17 @@ const DEFAULT_SECTIONS = [
   ]},
 ];
 
-const ICONS = { sunrise:'&#9728;', school:'&#127978;', evening:'&#127748;', moon:'&#127769;' };
+const ICONS = { sunrise:'\u2600\uFE0F', school:'\uD83C\uDFEB', evening:'\uD83C\uDF06', moon:'\uD83C\uDF19' };
 const STORAGE_KEY = 'daily_routine_v2';
 
 function getWeekKey() {
   const d = new Date(), jan1 = new Date(d.getFullYear(),0,1);
   return d.getFullYear()+'-W'+Math.ceil(((d-jan1)/86400000+jan1.getDay()+1)/7);
 }
-
 function loadState() {
   try { const r = localStorage.getItem(STORAGE_KEY); if(r) return JSON.parse(r); } catch(e){}
   return { sections: JSON.parse(JSON.stringify(DEFAULT_SECTIONS)), checks:{}, week:{}, weekKey:getWeekKey() };
 }
-
 function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
 
 let state = loadState();
@@ -211,45 +286,34 @@ function totalTasks() { return state.sections.reduce((a,s)=>a+s.tasks.length,0);
 function buildGrid() {
   const grid = document.getElementById('task-grid');
   grid.innerHTML = '';
-
   state.sections.forEach((sec, si) => {
     const card = document.createElement('div');
     card.className = 'section-card ' + sec.theme;
 
     const hdr = document.createElement('div');
     hdr.className = 'section-header';
-
     const iconEl = document.createElement('span');
     iconEl.className = 'section-icon';
-    iconEl.innerHTML = ICONS[sec.icon] || sec.icon;
+    iconEl.textContent = ICONS[sec.icon] || sec.icon;
     hdr.appendChild(iconEl);
 
     const titleEl = document.createElement('span');
     titleEl.className = 'section-title';
     titleEl.textContent = sec.label;
     titleEl.contentEditable = editMode ? 'true' : 'false';
-    titleEl.addEventListener('blur', () => {
-      state.sections[si].label = titleEl.textContent.trim() || sec.label;
-      saveState();
-    });
+    titleEl.addEventListener('blur', () => { state.sections[si].label = titleEl.textContent.trim() || sec.label; saveState(); });
     hdr.appendChild(titleEl);
     card.appendChild(hdr);
 
     sec.tasks.forEach((task, ti) => {
       const key = sec.id + '_' + ti;
       const done = !!state.checks[key];
-
       const row = document.createElement('div');
       row.className = 'task' + (done ? ' done' : '');
 
       const chk = document.createElement('div');
       chk.className = 'task-check';
-      chk.textContent = done ? 'v' : '';
-      chk.addEventListener('click', () => {
-        if (editMode) return;
-        state.checks[key] = !state.checks[key];
-        saveState(); buildGrid(); updateProgress();
-      });
+      chk.textContent = done ? '\u2713' : '';
 
       const body = document.createElement('div');
       body.className = 'task-body';
@@ -258,28 +322,23 @@ function buildGrid() {
       timeEl.className = 'task-time';
       timeEl.textContent = task.time;
       timeEl.contentEditable = editMode ? 'true' : 'false';
-      timeEl.addEventListener('blur', () => {
-        state.sections[si].tasks[ti].time = timeEl.textContent.trim();
-        saveState();
-      });
+      timeEl.addEventListener('blur', () => { state.sections[si].tasks[ti].time = timeEl.textContent.trim(); saveState(); });
 
       const descEl = document.createElement('div');
       descEl.className = 'task-desc';
       descEl.textContent = task.desc;
       descEl.contentEditable = editMode ? 'true' : 'false';
-      descEl.addEventListener('blur', () => {
-        state.sections[si].tasks[ti].desc = descEl.textContent.trim();
-        saveState();
-      });
+      descEl.addEventListener('blur', () => { state.sections[si].tasks[ti].desc = descEl.textContent.trim(); saveState(); });
 
       body.appendChild(timeEl);
       body.appendChild(descEl);
 
       const delBtn = document.createElement('button');
       delBtn.className = 'task-del';
-      delBtn.innerHTML = '&#128465;';
-      delBtn.title = 'Remove task';
-      delBtn.addEventListener('click', () => {
+      delBtn.textContent = '\uD83D\uDDD1';
+      delBtn.setAttribute('aria-label', 'Remove task');
+      delBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
         state.sections[si].tasks.splice(ti, 1);
         const newChecks = {};
         Object.keys(state.checks).forEach(k => {
@@ -295,18 +354,23 @@ function buildGrid() {
       row.appendChild(chk);
       row.appendChild(body);
       row.appendChild(delBtn);
+
+      if (!editMode) {
+        row.addEventListener('click', () => {
+          state.checks[key] = !state.checks[key];
+          saveState(); buildGrid(); updateProgress();
+        });
+      }
+
       card.appendChild(row);
     });
 
     const addRow = document.createElement('div');
     addRow.className = 'add-task-row';
-
     const timeIn = document.createElement('input');
-    timeIn.placeholder = 'Time (e.g. 10:00 AM)';
-
+    timeIn.type = 'text'; timeIn.placeholder = 'Time (e.g. 10:00 AM)';
     const descIn = document.createElement('input');
-    descIn.placeholder = 'Task description...';
-
+    descIn.type = 'text'; descIn.placeholder = 'Task description...';
     const addBtn = document.createElement('button');
     addBtn.className = 'add-task-btn';
     addBtn.textContent = '+ Add task';
@@ -317,11 +381,7 @@ function buildGrid() {
       timeIn.value = ''; descIn.value = '';
       saveState(); buildGrid(); updateProgress();
     });
-
-    [timeIn, descIn].forEach(el => {
-      el.addEventListener('keydown', e => { if (e.key === 'Enter') addBtn.click(); });
-    });
-
+    [timeIn, descIn].forEach(el => { el.addEventListener('keydown', e => { if(e.key==='Enter') addBtn.click(); }); });
     addRow.appendChild(timeIn);
     addRow.appendChild(descIn);
     addRow.appendChild(addBtn);
@@ -342,7 +402,7 @@ function toggleEditMode() {
 function updateProgress() {
   const total = totalTasks();
   const done = Object.values(state.checks).filter(Boolean).length;
-  const pct = total ? Math.round((done / total) * 100) : 0;
+  const pct = total ? Math.round((done/total)*100) : 0;
   document.getElementById('day-bar').style.width = pct + '%';
   document.getElementById('day-pct').textContent = pct + '%';
   updateWeek();
@@ -351,7 +411,7 @@ function updateProgress() {
 function markDayDone() {
   const total = totalTasks();
   const done = Object.values(state.checks).filter(Boolean).length;
-  if (total && Math.round((done / total) * 100) >= 80) {
+  if (total && Math.round((done/total)*100) >= 80) {
     state.week[todayIdx] = true; saveState(); updateWeek();
   } else {
     alert('Complete at least 80% of your tasks first!');
@@ -367,19 +427,19 @@ function resetToday() {
 function updateWeek() {
   document.querySelectorAll('.day-chip').forEach(chip => {
     const d = parseInt(chip.dataset.day);
-    chip.classList.remove('active', 'completed');
-    if (d === todayIdx) chip.classList.add('active');
+    chip.classList.remove('active','completed');
+    if (d===todayIdx) chip.classList.add('active');
     if (state.week[d]) chip.classList.add('completed');
   });
   const completed = Object.values(state.week).filter(Boolean).length;
-  document.getElementById('reward-bar').style.width = Math.min(100, Math.round((completed/5)*100)) + '%';
-  const left = Math.max(0, 5 - completed);
+  document.getElementById('reward-bar').style.width = Math.min(100,Math.round((completed/5)*100))+'%';
+  const left = Math.max(0,5-completed);
   const label = document.querySelector('.reward-label');
-  if (completed >= 5) {
+  if (completed>=5) {
     label.innerHTML = 'You completed <span>5 days</span> this week!';
     document.getElementById('reward-unlocked').style.display = 'block';
   } else {
-    label.innerHTML = 'Complete <span>' + left + ' more day' + (left!==1?'s':'') + '</span> this week to unlock your reward!';
+    label.innerHTML = 'Complete <span>'+left+' more day'+(left!==1?'s':'')+'</span> to unlock your reward!';
     document.getElementById('reward-unlocked').style.display = 'none';
   }
 }
