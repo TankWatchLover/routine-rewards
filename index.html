@@ -274,11 +274,33 @@ function loadState() {
 }
 function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
 
+function getTodayStr() {
+  const d = new Date();
+  return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+}
+
 let state = loadState();
 if (!state.sections) state.sections = JSON.parse(JSON.stringify(DEFAULT_SECTIONS));
+
+// New week — reset streak
 if (state.weekKey !== getWeekKey()) { state.week={}; state.weekKey=getWeekKey(); saveState(); }
 
 const todayIdx = (()=>{ const d=new Date().getDay(); return d===0?6:d-1; })();
+
+// New day — auto-save yesterday's completion then clear checkmarks
+if (state.lastDay && state.lastDay !== getTodayStr()) {
+  const total = state.sections.reduce((a,s)=>a+s.tasks.length,0);
+  const done = Object.values(state.checks).filter(Boolean).length;
+  if (total && Math.round((done/total)*100) >= 80) {
+    // figure out which day index yesterday was
+    const yesterday = new Date(); yesterday.setDate(yesterday.getDate()-1);
+    const yIdx = yesterday.getDay()===0?6:yesterday.getDay()-1;
+    state.week[yIdx] = true;
+  }
+  state.checks = {};
+}
+state.lastDay = getTodayStr();
+saveState();
 let editMode = false;
 
 function totalTasks() { return state.sections.reduce((a,s)=>a+s.tasks.length,0); }
