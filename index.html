@@ -190,6 +190,69 @@
   }
   .edit-toggle.active { background: #5DB760; }
   .edit-toggle:active { box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+
+  /* MONTHLY SUMMARY MODAL */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200; align-items: flex-end; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal-box {
+    background: #FFF8F0; border-radius: 28px 28px 0 0;
+    width: 100%; max-width: 600px; max-height: 90vh;
+    overflow-y: auto; padding: 28px 20px calc(32px + env(safe-area-inset-bottom,0px));
+    animation: slideUp 0.35s cubic-bezier(.4,0,.2,1);
+  }
+  @keyframes slideUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
+  .modal-handle { width: 40px; height: 4px; background: #DDD; border-radius: 99px; margin: 0 auto 20px; }
+  .modal-title { font-family: 'Pacifico', cursive; font-size: 1.5rem; color: #333; text-align: center; margin-bottom: 4px; }
+  .modal-subtitle { font-size: 13px; color: #AAA; font-weight: 700; text-align: center; margin-bottom: 24px; }
+
+  /* Trophy banner */
+  .trophy-banner { background: linear-gradient(135deg,#FFF3DC,#EDE0FF); border-radius: 20px; padding: 20px; text-align: center; margin-bottom: 20px; }
+  .trophy-icon { font-size: 48px; margin-bottom: 8px; }
+  .trophy-title { font-size: 18px; font-weight: 900; color: #333; margin-bottom: 4px; }
+  .trophy-sub { font-size: 13px; color: #888; font-weight: 700; }
+
+  /* Stat cards row */
+  .stat-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+  .stat-card { background: white; border-radius: 16px; padding: 14px 10px; text-align: center; box-shadow: var(--shadow); }
+  .stat-num { font-size: 26px; font-weight: 900; margin-bottom: 2px; }
+  .stat-label { font-size: 11px; font-weight: 800; color: #AAA; text-transform: uppercase; letter-spacing: 0.05em; line-height: 1.3; }
+
+  /* Calendar heatmap */
+  .cal-section { margin-bottom: 20px; }
+  .cal-title { font-size: 13px; font-weight: 800; color: #888; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .cal-day-label { font-size: 10px; font-weight: 800; color: #CCC; text-align: center; padding-bottom: 4px; }
+  .cal-cell { aspect-ratio: 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; }
+  .cal-cell.empty { background: transparent; }
+  .cal-cell.no-data { background: #F0F0F0; color: #CCC; }
+  .cal-cell.low { background: #FFF3DC; color: #F5A623; }
+  .cal-cell.mid { background: #DCF0FF; color: #4AA8E8; }
+  .cal-cell.high { background: #E8F5E4; color: #5DB760; }
+  .cal-cell.perfect { background: #5DB760; color: white; }
+
+  /* Best streak */
+  .streak-bar-section { background: white; border-radius: 16px; padding: 16px; box-shadow: var(--shadow); margin-bottom: 20px; }
+  .streak-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .streak-label { font-size: 13px; font-weight: 800; color: #555; }
+  .streak-val { font-size: 20px; font-weight: 900; color: #F5A623; }
+  .month-bar-wrap { background: #F5F5F5; border-radius: 99px; height: 12px; overflow: hidden; }
+  .month-bar-fill { height: 100%; border-radius: 99px; transition: width 0.8s cubic-bezier(.4,0,.2,1); }
+
+  /* Badges */
+  .badges-title { font-size: 13px; font-weight: 800; color: #888; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px; }
+  .badges-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+  .badge { background: white; border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; gap: 10px; box-shadow: var(--shadow); flex: 1; min-width: 140px; }
+  .badge.locked { opacity: 0.35; filter: grayscale(1); }
+  .badge-icon { font-size: 24px; flex-shrink: 0; }
+  .badge-name { font-size: 12px; font-weight: 800; color: #333; }
+  .badge-desc { font-size: 11px; color: #AAA; font-weight: 600; }
+
+  /* Close btn */
+  .modal-close { width: 100%; padding: 14px; border-radius: 99px; border: none; background: #333; color: white; font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 800; cursor: pointer; touch-action: manipulation; }
+
+  /* Month summary trigger btn */
+  .month-btn { background: white; border: 2px dashed #DDD; color: #AAA; font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 800; padding: 10px 18px; border-radius: 99px; cursor: pointer; touch-action: manipulation; white-space: nowrap; }
+  .month-btn:active { background: #F5F5F5; }
 </style>
 </head>
 <body>
@@ -227,6 +290,7 @@
 </div>
 
 <div class="controls">
+  <button class="month-btn" onclick="openMonthModal()">📅 This month</button>
   <button class="btn btn-reset" onclick="resetToday()">Reset today</button>
   <button class="btn btn-done" onclick="markDayDone()">Mark day done</button>
 </div>
@@ -270,9 +334,10 @@ function getWeekKey() {
   const d = new Date(), jan1 = new Date(d.getFullYear(),0,1);
   return d.getFullYear()+'-W'+Math.ceil(((d-jan1)/86400000+jan1.getDay()+1)/7);
 }
+function getMonthKey() { const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1); }
 function loadState() {
   try { const r = localStorage.getItem(STORAGE_KEY); if(r) return JSON.parse(r); } catch(e){}
-  return { sections: JSON.parse(JSON.stringify(DEFAULT_SECTIONS)), checks:{}, week:{}, weekKey:getWeekKey() };
+  return { sections: JSON.parse(JSON.stringify(DEFAULT_SECTIONS)), checks:{}, week:{}, weekKey:getWeekKey(), monthHistory:{}, monthKey:getMonthKey() };
 }
 function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
 
@@ -283,18 +348,21 @@ function getTodayStr() {
 
 let state = loadState();
 if (!state.sections) state.sections = JSON.parse(JSON.stringify(DEFAULT_SECTIONS));
+if (!state.monthHistory) state.monthHistory = {};
+if (!state.monthKey) state.monthKey = getMonthKey();
 
 // New week — reset streak
 if (state.weekKey !== getWeekKey()) { state.week={}; state.weekKey=getWeekKey(); saveState(); }
 
 const todayIdx = (()=>{ const d=new Date().getDay(); return d===0?6:d-1; })();
 
-// New day — auto-save yesterday's completion then clear checkmarks
+// New day — record yesterday into monthHistory, then clear checkmarks
 if (state.lastDay && state.lastDay !== getTodayStr()) {
   const total = state.sections.reduce((a,s)=>a+s.tasks.length,0);
   const done = Object.values(state.checks).filter(Boolean).length;
-  if (total && Math.round((done/total)*100) >= 80) {
-    // figure out which day index yesterday was
+  const pct = total ? Math.round((done/total)*100) : 0;
+  state.monthHistory[state.lastDay] = { pct, done, total, completed: pct >= 80 };
+  if (pct >= 80) {
     const yesterday = new Date(); yesterday.setDate(yesterday.getDate()-1);
     const yIdx = yesterday.getDay()===0?6:yesterday.getDay()-1;
     state.week[yIdx] = true;
@@ -507,8 +575,171 @@ function updateWeek() {
   }
 }
 
+
+function getMonthDays(year, month) {
+  return new Date(year, month, 0).getDate();
+}
+
+function openMonthModal() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth() + 1;
+  const daysInMonth = getMonthDays(year, month);
+  const monthName = now.toLocaleString('default', { month: 'long' });
+
+  document.getElementById('modal-month-title').textContent = monthName + ' ' + year;
+
+  // Collect this month's data from monthHistory
+  let completedDays = 0, totalPct = 0, counted = 0;
+  const dayData = {};
+  for (let d = 1; d <= daysInMonth; d++) {
+    const key = year + '-' + month + '-' + d;
+    if (state.monthHistory[key]) {
+      const rec = state.monthHistory[key];
+      dayData[d] = rec;
+      totalPct += rec.pct;
+      counted++;
+      if (rec.completed) completedDays++;
+    }
+  }
+  // Also include today if has checks
+  const todayD = now.getDate();
+  if (!dayData[todayD]) {
+    const total = totalTasks();
+    const done = Object.values(state.checks).filter(Boolean).length;
+    const pct = total ? Math.round((done/total)*100) : 0;
+    if (done > 0) { dayData[todayD] = { pct, done, total, completed: pct>=80 }; totalPct += pct; counted++; if(pct>=80) completedDays++; }
+  }
+
+  const avgPct = counted ? Math.round(totalPct / counted) : 0;
+
+  // Best streak
+  let bestStreak = 0, curStreak = 0;
+  for (let d = 1; d <= daysInMonth; d++) {
+    if (dayData[d] && dayData[d].completed) { curStreak++; bestStreak = Math.max(bestStreak, curStreak); }
+    else curStreak = 0;
+  }
+
+  // Stats
+  document.getElementById('stat-days').textContent = completedDays;
+  document.getElementById('stat-pct').textContent = avgPct + '%';
+  document.getElementById('stat-streak').textContent = bestStreak;
+
+  // Monthly rate bar
+  const rate = Math.round((completedDays / daysInMonth) * 100);
+  document.getElementById('month-rate-val').textContent = rate + '%';
+  const fill = document.getElementById('month-bar-fill');
+  fill.style.width = '0%';
+  fill.style.background = rate >= 80 ? 'linear-gradient(90deg,#5DB760,#9B6FE0)'
+                        : rate >= 50 ? 'linear-gradient(90deg,#F5A623,#4AA8E8)'
+                        : 'linear-gradient(90deg,#F5A623,#E87878)';
+  setTimeout(() => { fill.style.width = rate + '%'; }, 80);
+
+  // Trophy
+  let trophyIcon, trophyTitle, trophySub;
+  if (completedDays === 0) {
+    trophyIcon = '🌱'; trophyTitle = 'Just getting started!'; trophySub = 'Every journey begins with one step.';
+  } else if (rate >= 90) {
+    trophyIcon = '👑'; trophyTitle = 'Legendary month!'; trophySub = 'You crushed it — ' + completedDays + ' days completed!';
+  } else if (rate >= 75) {
+    trophyIcon = '🏆'; trophyTitle = 'Champion!'; trophySub = completedDays + ' days done. You're on fire!';
+  } else if (rate >= 50) {
+    trophyIcon = '⭐'; trophyTitle = 'Great progress!'; trophySub = 'More than half the month nailed — keep going!';
+  } else if (rate >= 25) {
+    trophyIcon = '💪'; trophyTitle = 'Building momentum!'; trophySub = completedDays + ' days in — consistency is coming!';
+  } else {
+    trophyIcon = '🌟'; trophyTitle = 'Every day counts!'; trophySub = 'You showed up ' + completedDays + ' time' + (completedDays!==1?'s':'') + '. That matters!';
+  }
+  document.getElementById('trophy-icon').textContent = trophyIcon;
+  document.getElementById('trophy-title').textContent = trophyTitle;
+  document.getElementById('trophy-sub').textContent = trophySub;
+  document.getElementById('modal-month-sub').textContent = monthName + ' ' + year + ' · ' + counted + ' days tracked';
+
+  // Calendar heatmap
+  const calGrid = document.getElementById('cal-grid');
+  calGrid.innerHTML = '';
+  const dayLabels = ['S','M','T','W','T','F','S'];
+  dayLabels.forEach(l => {
+    const lbl = document.createElement('div');
+    lbl.className = 'cal-day-label'; lbl.textContent = l; calGrid.appendChild(lbl);
+  });
+  const firstDow = new Date(year, month-1, 1).getDay();
+  for (let i = 0; i < firstDow; i++) {
+    const empty = document.createElement('div'); empty.className = 'cal-cell empty'; calGrid.appendChild(empty);
+  }
+  for (let d = 1; d <= daysInMonth; d++) {
+    const cell = document.createElement('div');
+    cell.className = 'cal-cell';
+    const rec = dayData[d];
+    if (!rec) { cell.classList.add('no-data'); cell.textContent = d; }
+    else if (rec.pct >= 100) { cell.classList.add('perfect'); cell.textContent = d; }
+    else if (rec.pct >= 80)  { cell.classList.add('high');    cell.textContent = d; }
+    else if (rec.pct >= 50)  { cell.classList.add('mid');     cell.textContent = d; }
+    else                     { cell.classList.add('low');     cell.textContent = d; }
+    cell.title = rec ? rec.pct + '% done' : 'No data';
+    calGrid.appendChild(cell);
+  }
+
+  // Badges
+  const allBadges = [
+    { icon:'🔥', name:'On Fire',      desc:'7-day best streak',   earned: bestStreak >= 7 },
+    { icon:'💎', name:'Diamond',      desc:'All tasks 3+ days',   earned: Object.values(dayData).filter(r=>r.pct===100).length >= 3 },
+    { icon:'🌙', name:'Night Owl',    desc:'15+ days tracked',    earned: counted >= 15 },
+    { icon:'⚡', name:'Consistent',   desc:'10 days completed',   earned: completedDays >= 10 },
+    { icon:'🎯', name:'Perfectionist',desc:'100% on any day',     earned: Object.values(dayData).some(r=>r.pct===100) },
+    { icon:'🚀', name:'Rockstar',     desc:'20+ days completed',  earned: completedDays >= 20 },
+    { icon:'🌺', name:'First Step',   desc:'First day done',      earned: completedDays >= 1 },
+    { icon:'🏅', name:'Half Month',   desc:'50%+ completion rate', earned: rate >= 50 },
+  ];
+  const badgesGrid = document.getElementById('badges-grid');
+  badgesGrid.innerHTML = '';
+  allBadges.forEach(b => {
+    const el = document.createElement('div');
+    el.className = 'badge' + (b.earned ? '' : ' locked');
+    el.innerHTML = '<div class="badge-icon">'+b.icon+'</div><div><div class="badge-name">'+b.name+'</div><div class="badge-desc">'+b.desc+'</div></div>';
+    badgesGrid.appendChild(el);
+  });
+
+  document.getElementById('month-modal').classList.add('open');
+}
+
+function closeMonthModal(e) {
+  if (!e || e.target === document.getElementById('month-modal')) {
+    document.getElementById('month-modal').classList.remove('open');
+  }
+}
+
 buildGrid();
 updateProgress();
 </script>
+
+<div class="modal-overlay" id="month-modal" onclick="closeMonthModal(event)">
+  <div class="modal-box" id="month-modal-box">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-month-title">Monthly Summary</div>
+    <div class="modal-subtitle" id="modal-month-sub"></div>
+    <div class="trophy-banner" id="trophy-banner">
+      <div class="trophy-icon" id="trophy-icon">🏆</div>
+      <div class="trophy-title" id="trophy-title"></div>
+      <div class="trophy-sub" id="trophy-sub"></div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-card"><div class="stat-num" id="stat-days" style="color:#5DB760">0</div><div class="stat-label">Days completed</div></div>
+      <div class="stat-card"><div class="stat-num" id="stat-pct" style="color:#4AA8E8">0%</div><div class="stat-label">Avg completion</div></div>
+      <div class="stat-card"><div class="stat-num" id="stat-streak" style="color:#F5A623">0</div><div class="stat-label">Best streak</div></div>
+    </div>
+    <div class="streak-bar-section">
+      <div class="streak-row"><span class="streak-label">Monthly completion rate</span><span class="streak-val" id="month-rate-val">0%</span></div>
+      <div class="month-bar-wrap"><div class="month-bar-fill" id="month-bar-fill" style="width:0%"></div></div>
+    </div>
+    <div class="cal-section">
+      <div class="cal-title">Activity calendar</div>
+      <div class="cal-grid" id="cal-grid"></div>
+    </div>
+    <div class="badges-title">Badges earned this month</div>
+    <div class="badges-grid" id="badges-grid"></div>
+    <button class="modal-close" onclick="closeMonthModal()">Close</button>
+  </div>
+</div>
 </body>
 </html>
