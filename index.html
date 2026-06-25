@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>My Daily Routine ✨</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Pacifico&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --morning: #FFF3DC; --morning-accent: #F5A623; --morning-dark: #7A5200;
+    --day: #DCF0FF;     --day-accent: #4AA8E8;     --day-dark: #1A4E7A;
+    --evening: #E8F5E4; --evening-accent: #5DB760; --evening-dark: #1E5E22;
+    --night: #EDE0FF;   --night-accent: #9B6FE0;   --night-dark: #3D1A7A;
+    --bg: #FFF8F0; --text: #2D2D2D;
+    --card-radius: 20px; --shadow: 0 4px 20px rgba(0,0,0,0.07);
+  }
+  body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding: 0 0 80px; }
+
+  header { text-align: center; padding: 40px 20px 28px; background: linear-gradient(135deg,#FFF3DC 0%,#DCF0FF 50%,#EDE0FF 100%); border-bottom: 2px dashed rgba(0,0,0,0.07); }
+  header h1 { font-family: 'Pacifico', cursive; font-size: clamp(1.8rem,6vw,3rem); color: #333; margin-bottom: 6px; }
+  header > p { font-size: 14px; color: #888; font-weight: 600; }
+
+  .edit-toggle { position: fixed; bottom: 22px; right: 22px; z-index: 100; background: #333; color: white; border: none; border-radius: 99px; padding: 12px 20px; font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,0.2); transition: all 0.2s; }
+  .edit-toggle:hover { background: #111; transform: translateY(-2px); }
+  .edit-toggle.active { background: #5DB760; }
+
+  .week-strip { max-width: 700px; margin: 28px auto 0; background: white; border-radius: 20px; padding: 20px 24px; box-shadow: var(--shadow); }
+  .week-strip h2 { font-size: 13px; font-weight: 800; color: #888; margin-bottom: 14px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .days-row { display: flex; gap: 8px; justify-content: center; margin-bottom: 16px; flex-wrap: wrap; }
+  .day-chip { width: 44px; height: 44px; border-radius: 50%; border: 2.5px solid #E0E0E0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; color: #AAA; transition: all 0.3s; position: relative; }
+  .day-chip.active { border-color: var(--morning-accent); color: var(--morning-accent); background: #FFF3DC; }
+  .day-chip.completed { border-color: #5DB760; background: #E8F5E4; color: #1E5E22; }
+  .day-chip.completed::after { content: 'v'; position: absolute; font-size: 18px; font-weight: 900; color: #5DB760; font-family: serif; }
+  .day-chip.completed span { opacity: 0; }
+  .reward-bar-wrap { background: #F5F5F5; border-radius: 99px; height: 14px; overflow: hidden; }
+  .reward-bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg,#F5A623,#5DB760); transition: width 0.6s cubic-bezier(.4,0,.2,1); }
+  .reward-label { font-size: 13px; color: #888; margin-top: 10px; font-weight: 700; text-align: center; }
+  .reward-label span { color: #5DB760; }
+  .reward-unlocked { display: none; text-align: center; margin-top: 12px; font-size: 22px; }
+
+  .day-progress { max-width: 900px; margin: 20px auto 0; padding: 0 16px; }
+  .day-progress-inner { background: white; border-radius: 16px; padding: 14px 20px; box-shadow: var(--shadow); display: flex; align-items: center; gap: 16px; }
+  .day-progress-inner > span { font-size: 13px; font-weight: 800; color: #888; white-space: nowrap; }
+  .day-bar-wrap { flex: 1; height: 10px; background: #F0F0F0; border-radius: 99px; overflow: hidden; }
+  .day-bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg,#F5A623,#9B6FE0); transition: width 0.5s ease; }
+  .day-pct { font-size: 14px; font-weight: 900; color: #555; min-width: 40px; text-align: right; }
+
+  .edit-hint { display: none; max-width: 900px; margin: 14px auto 0; padding: 0 16px; }
+  .edit-hint-inner { background: #FFF3DC; border: 1.5px dashed #F5A623; border-radius: 14px; padding: 10px 16px; font-size: 13px; font-weight: 700; color: #7A5200; text-align: center; }
+  body.edit-mode-active .edit-hint { display: block; }
+
+  .controls { max-width: 900px; margin: 14px auto 0; padding: 0 16px; display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+  .btn { font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 800; padding: 9px 18px; border-radius: 99px; border: none; cursor: pointer; transition: transform 0.15s; }
+  .btn:active { transform: scale(0.96); }
+  .btn-reset { background: #F0F0F0; color: #666; }
+  .btn-done  { background: #5DB760; color: white; }
+
+  .grid { max-width: 900px; margin: 24px auto 0; padding: 0 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media(max-width:620px){ .grid { grid-template-columns: 1fr; } }
+
+  .section-card { border-radius: var(--card-radius); padding: 22px 20px; box-shadow: var(--shadow); }
+  .section-card.morning { background: var(--morning); }
+  .section-card.day     { background: var(--day); }
+  .section-card.evening { background: var(--evening); }
+  .section-card.night   { background: var(--night); }
+
+  .section-header { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .section-icon { font-size: 24px; }
+  .section-title { font-family: 'Pacifico', cursive; font-size: 1.05rem; }
+  .morning .section-title { color: var(--morning-dark); }
+  .day     .section-title { color: var(--day-dark); }
+  .evening .section-title { color: var(--evening-dark); }
+  .night   .section-title { color: var(--night-dark); }
+  .section-title[contenteditable="true"] { outline: none; border-bottom: 2px dashed rgba(0,0,0,0.25); padding-bottom: 2px; }
+
+  .task { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; border-bottom: 1.5px dashed rgba(0,0,0,0.08); transition: opacity 0.2s; }
+  .task:last-of-type { border-bottom: none; }
+  .task-check { width: 22px; height: 22px; border-radius: 50%; border: 2.5px solid rgba(0,0,0,0.2); flex-shrink: 0; margin-top: 3px; display: flex; align-items: center; justify-content: center; font-size: 12px; transition: all 0.25s; cursor: pointer; user-select: none; }
+  .morning .task-check { border-color: var(--morning-accent); }
+  .day     .task-check { border-color: var(--day-accent); }
+  .evening .task-check { border-color: var(--evening-accent); }
+  .night   .task-check { border-color: var(--night-accent); }
+  .task.done .task-check { color: white; }
+  .morning .task.done .task-check { background: var(--morning-accent); border-color: var(--morning-accent); }
+  .day     .task.done .task-check { background: var(--day-accent);     border-color: var(--day-accent); }
+  .evening .task.done .task-check { background: var(--evening-accent); border-color: var(--evening-accent); }
+  .night   .task.done .task-check { background: var(--night-accent);   border-color: var(--night-accent); }
+  .task.done .task-body { opacity: 0.4; text-decoration: line-through; }
+  body.edit-mode-active .task-check { pointer-events: none; opacity: 0.3; }
+  body.edit-mode-active .task.done .task-body { opacity: 1; text-decoration: none; }
+
+  .task-body { flex: 1; min-width: 0; }
+  .task-time { font-size: 12px; font-weight: 800; letter-spacing: 0.03em; margin-bottom: 2px; }
+  .morning .task-time { color: var(--morning-dark); }
+  .day     .task-time { color: var(--day-dark); }
+  .evening .task-time { color: var(--evening-dark); }
+  .night   .task-time { color: var(--night-dark); }
+  .task-desc { font-size: 13.5px; font-weight: 600; color: #444; line-height: 1.45; }
+  [contenteditable="true"] { outline: none; }
+  body.edit-mode-active .task-time[contenteditable="true"],
+  body.edit-mode-active .task-desc[contenteditable="true"] { border-bottom: 1.5px dashed rgba(0,0,0,0.2); padding-bottom: 1px; }
+
+  .task-del { display: none; background: none; border: none; cursor: pointer; font-size: 15px; padding: 2px 4px; opacity: 0.4; transition: opacity 0.15s; margin-top: 2px; flex-shrink: 0; }
+  .task-del:hover { opacity: 1; }
+  body.edit-mode-active .task-del { display: block; }
+
+  .add-task-row { display: none; margin-top: 12px; flex-direction: column; gap: 6px; }
+  body.edit-mode-active .add-task-row { display: flex; }
+  .add-task-row input { font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 600; padding: 7px 10px; border: 1.5px dashed rgba(0,0,0,0.2); border-radius: 10px; background: rgba(255,255,255,0.6); color: var(--text); outline: none; width: 100%; }
+  .add-task-row input:focus { border-style: solid; border-color: rgba(0,0,0,0.3); }
+  .add-task-btn { font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 800; padding: 7px 14px; border-radius: 99px; border: none; cursor: pointer; background: rgba(0,0,0,0.1); color: #444; align-self: flex-start; }
+  .add-task-btn:hover { background: rgba(0,0,0,0.18); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>My Daily Routine</h1>
+  <p>Check off your day, earn your streak!</p>
+  <div class="week-strip">
+    <h2>This week's streak</h2>
+    <div class="days-row" id="days-row">
+      <div class="day-chip" data-day="0"><span>Mon</span></div>
+      <div class="day-chip" data-day="1"><span>Tue</span></div>
+      <div class="day-chip" data-day="2"><span>Wed</span></div>
+      <div class="day-chip" data-day="3"><span>Thu</span></div>
+      <div class="day-chip" data-day="4"><span>Fri</span></div>
+      <div class="day-chip" data-day="5"><span>Sat</span></div>
+      <div class="day-chip" data-day="6"><span>Sun</span></div>
+    </div>
+    <div class="reward-bar-wrap"><div class="reward-bar-fill" id="reward-bar" style="width:0%"></div></div>
+    <p class="reward-label">Complete <span id="days-left">5</span> days this week to unlock your reward!</p>
+    <div class="reward-unlocked" id="reward-unlocked">Weekly reward unlocked! You did it!</div>
+  </div>
+</header>
+
+<div class="day-progress">
+  <div class="day-progress-inner">
+    <span>Today's progress</span>
+    <div class="day-bar-wrap"><div class="day-bar-fill" id="day-bar" style="width:0%"></div></div>
+    <div class="day-pct" id="day-pct">0%</div>
+  </div>
+</div>
+
+<div class="edit-hint">
+  <div class="edit-hint-inner">Edit mode — click any text to change it. Use + Add task to add, the trash icon to remove.</div>
+</div>
+
+<div class="controls">
+  <button class="btn btn-reset" onclick="resetToday()">Reset today</button>
+  <button class="btn btn-done" onclick="markDayDone()">Mark day complete</button>
+</div>
+
+<div class="grid" id="task-grid"></div>
+
+<button class="edit-toggle" id="edit-toggle" onclick="toggleEditMode()">Edit tasks</button>
+
+<script>
+const DEFAULT_SECTIONS = [
+  { id:'morning', label:'Morning Routine', icon:'sunrise', theme:'morning', tasks:[
+    { time:'5:00 AM',      desc:'Wake up, drink 1 glass warm water' },
+    { time:'5:15 - 5:45',  desc:'Exercise (yoga, stretches, light cardio, or walk)' },
+    { time:'5:45 - 6:00',  desc:'Freshen up, skincare' },
+    { time:'6:00 - 7:30',  desc:'Study (high focus subject / GATE topic)' },
+    { time:'7:30 - 8:00',  desc:'Healthy breakfast (Herbalife shake + fruits/veg option)' },
+    { time:'8:00 - 9:00',  desc:'Get ready for college' },
+  ]},
+  { id:'day', label:'Day Routine', icon:'school', theme:'day', tasks:[
+    { time:'9:00 AM',      desc:'College, classes, project work' },
+    { time:'12:30 - 1:00', desc:'Lunch (balanced vegetarian meal, light & protein rich)' },
+    { time:'4:30 - 5:00',  desc:'Evening snack (Herbalife shake or fruit + nuts)' },
+  ]},
+  { id:'evening', label:'Evening Routine', icon:'evening', theme:'evening', tasks:[
+    { time:'5:00 PM',      desc:'Study (college subject revision)' },
+    { time:'6:00 - 7:00',  desc:'Problem solving / practice' },
+    { time:'7:00 - 7:30',  desc:'Walk / relax, skincare, light stretching' },
+    { time:'7:30 - 8:15',  desc:'Dinner (light vegetarian, avoid oily foods)' },
+    { time:'8:15 - 9:00',  desc:'Reading (thriller / crime)' },
+  ]},
+  { id:'night', label:'Night Routine', icon:'moon', theme:'night', tasks:[
+    { time:'9:00 PM',      desc:'Study (light revision / notes making)' },
+    { time:'9:45 - 10:00', desc:'Skincare routine (cleanse + serum + moisturizer)' },
+  ]},
+];
+
+const ICONS = { sunrise:'&#9728;', school:'&#127978;', evening:'&#127748;', moon:'&#127769;' };
+const STORAGE_KEY = 'daily_routine_v2';
+
+function getWeekKey() {
+  const d = new Date(), jan1 = new Date(d.getFullYear(),0,1);
+  return d.getFullYear()+'-W'+Math.ceil(((d-jan1)/86400000+jan1.getDay()+1)/7);
+}
+
+function loadState() {
+  try { const r = localStorage.getItem(STORAGE_KEY); if(r) return JSON.parse(r); } catch(e){}
+  return { sections: JSON.parse(JSON.stringify(DEFAULT_SECTIONS)), checks:{}, week:{}, weekKey:getWeekKey() };
+}
+
+function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+let state = loadState();
+if (!state.sections) state.sections = JSON.parse(JSON.stringify(DEFAULT_SECTIONS));
+if (state.weekKey !== getWeekKey()) { state.week={}; state.weekKey=getWeekKey(); saveState(); }
+
+const todayIdx = (()=>{ const d=new Date().getDay(); return d===0?6:d-1; })();
+let editMode = false;
+
+function totalTasks() { return state.sections.reduce((a,s)=>a+s.tasks.length,0); }
+
+function buildGrid() {
+  const grid = document.getElementById('task-grid');
+  grid.innerHTML = '';
+
+  state.sections.forEach((sec, si) => {
+    const card = document.createElement('div');
+    card.className = 'section-card ' + sec.theme;
+
+    const hdr = document.createElement('div');
+    hdr.className = 'section-header';
+
+    const iconEl = document.createElement('span');
+    iconEl.className = 'section-icon';
+    iconEl.innerHTML = ICONS[sec.icon] || sec.icon;
+    hdr.appendChild(iconEl);
+
+    const titleEl = document.createElement('span');
+    titleEl.className = 'section-title';
+    titleEl.textContent = sec.label;
+    titleEl.contentEditable = editMode ? 'true' : 'false';
+    titleEl.addEventListener('blur', () => {
+      state.sections[si].label = titleEl.textContent.trim() || sec.label;
+      saveState();
+    });
+    hdr.appendChild(titleEl);
+    card.appendChild(hdr);
+
+    sec.tasks.forEach((task, ti) => {
+      const key = sec.id + '_' + ti;
+      const done = !!state.checks[key];
+
+      const row = document.createElement('div');
+      row.className = 'task' + (done ? ' done' : '');
+
+      const chk = document.createElement('div');
+      chk.className = 'task-check';
+      chk.textContent = done ? 'v' : '';
+      chk.addEventListener('click', () => {
+        if (editMode) return;
+        state.checks[key] = !state.checks[key];
+        saveState(); buildGrid(); updateProgress();
+      });
+
+      const body = document.createElement('div');
+      body.className = 'task-body';
+
+      const timeEl = document.createElement('div');
+      timeEl.className = 'task-time';
+      timeEl.textContent = task.time;
+      timeEl.contentEditable = editMode ? 'true' : 'false';
+      timeEl.addEventListener('blur', () => {
+        state.sections[si].tasks[ti].time = timeEl.textContent.trim();
+        saveState();
+      });
+
+      const descEl = document.createElement('div');
+      descEl.className = 'task-desc';
+      descEl.textContent = task.desc;
+      descEl.contentEditable = editMode ? 'true' : 'false';
+      descEl.addEventListener('blur', () => {
+        state.sections[si].tasks[ti].desc = descEl.textContent.trim();
+        saveState();
+      });
+
+      body.appendChild(timeEl);
+      body.appendChild(descEl);
+
+      const delBtn = document.createElement('button');
+      delBtn.className = 'task-del';
+      delBtn.innerHTML = '&#128465;';
+      delBtn.title = 'Remove task';
+      delBtn.addEventListener('click', () => {
+        state.sections[si].tasks.splice(ti, 1);
+        const newChecks = {};
+        Object.keys(state.checks).forEach(k => {
+          if (!k.startsWith(sec.id + '_')) { newChecks[k] = state.checks[k]; return; }
+          const idx = parseInt(k.split('_')[1]);
+          if (idx < ti) newChecks[k] = state.checks[k];
+          else if (idx > ti) newChecks[sec.id + '_' + (idx-1)] = state.checks[k];
+        });
+        state.checks = newChecks;
+        saveState(); buildGrid(); updateProgress();
+      });
+
+      row.appendChild(chk);
+      row.appendChild(body);
+      row.appendChild(delBtn);
+      card.appendChild(row);
+    });
+
+    const addRow = document.createElement('div');
+    addRow.className = 'add-task-row';
+
+    const timeIn = document.createElement('input');
+    timeIn.placeholder = 'Time (e.g. 10:00 AM)';
+
+    const descIn = document.createElement('input');
+    descIn.placeholder = 'Task description...';
+
+    const addBtn = document.createElement('button');
+    addBtn.className = 'add-task-btn';
+    addBtn.textContent = '+ Add task';
+    addBtn.addEventListener('click', () => {
+      const d = descIn.value.trim();
+      if (!d) return;
+      state.sections[si].tasks.push({ time: timeIn.value.trim(), desc: d });
+      timeIn.value = ''; descIn.value = '';
+      saveState(); buildGrid(); updateProgress();
+    });
+
+    [timeIn, descIn].forEach(el => {
+      el.addEventListener('keydown', e => { if (e.key === 'Enter') addBtn.click(); });
+    });
+
+    addRow.appendChild(timeIn);
+    addRow.appendChild(descIn);
+    addRow.appendChild(addBtn);
+    card.appendChild(addRow);
+    grid.appendChild(card);
+  });
+}
+
+function toggleEditMode() {
+  editMode = !editMode;
+  const btn = document.getElementById('edit-toggle');
+  btn.textContent = editMode ? 'Done editing' : 'Edit tasks';
+  btn.classList.toggle('active', editMode);
+  document.body.classList.toggle('edit-mode-active', editMode);
+  buildGrid();
+}
+
+function updateProgress() {
+  const total = totalTasks();
+  const done = Object.values(state.checks).filter(Boolean).length;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  document.getElementById('day-bar').style.width = pct + '%';
+  document.getElementById('day-pct').textContent = pct + '%';
+  updateWeek();
+}
+
+function markDayDone() {
+  const total = totalTasks();
+  const done = Object.values(state.checks).filter(Boolean).length;
+  if (total && Math.round((done / total) * 100) >= 80) {
+    state.week[todayIdx] = true; saveState(); updateWeek();
+  } else {
+    alert('Complete at least 80% of your tasks first!');
+  }
+}
+
+function resetToday() {
+  if (confirm('Reset all checkmarks for today?')) {
+    state.checks = {}; saveState(); buildGrid(); updateProgress();
+  }
+}
+
+function updateWeek() {
+  document.querySelectorAll('.day-chip').forEach(chip => {
+    const d = parseInt(chip.dataset.day);
+    chip.classList.remove('active', 'completed');
+    if (d === todayIdx) chip.classList.add('active');
+    if (state.week[d]) chip.classList.add('completed');
+  });
+  const completed = Object.values(state.week).filter(Boolean).length;
+  document.getElementById('reward-bar').style.width = Math.min(100, Math.round((completed/5)*100)) + '%';
+  const left = Math.max(0, 5 - completed);
+  const label = document.querySelector('.reward-label');
+  if (completed >= 5) {
+    label.innerHTML = 'You completed <span>5 days</span> this week!';
+    document.getElementById('reward-unlocked').style.display = 'block';
+  } else {
+    label.innerHTML = 'Complete <span>' + left + ' more day' + (left!==1?'s':'') + '</span> this week to unlock your reward!';
+    document.getElementById('reward-unlocked').style.display = 'none';
+  }
+}
+
+buildGrid();
+updateProgress();
+</script>
+</body>
+</html>
